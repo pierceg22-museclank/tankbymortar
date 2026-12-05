@@ -1,221 +1,178 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tank — The Brain of the House, by Mortar</title>
-<meta name="description" content="Tank is the brain of the house: a local-first intelligence, a product of Mortar. Pilots manage the houses and report to Tank. Consent first; flush, reset, and master power stay in the customer's hands.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tank — the regional base for Pilot houses | Mortar</title>
+<meta name="description" content="Tank is the regional base every Pilot house reports to: one brain, local-first, consent-first, with the Shield keeping every automated action approved, logged, and reversible.">
 <style>
-  :root{
-    --black:#070405; --panel:#120a0b; --panel2:#170d0e;
-    --white:#f7f4f4; --muted:#b8a3a6;
-    --accent:#6D171E; --accent-text:#d77e88; --accent-dim:#8e2a33; --accent-soft:rgba(109,23,30,.22);
-    --line:rgba(190,90,102,.35);
-  }
-  *{box-sizing:border-box; margin:0; padding:0}
-  html{scroll-behavior:smooth}
-  body{background:var(--black); color:var(--white); font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif; line-height:1.6; overflow-x:hidden}
-  #stars{position:fixed; inset:0; z-index:0; pointer-events:none}
-  main, footer{position:relative; z-index:1}
-  body::before, body::after{content:""; position:fixed; left:0; right:0; height:20vh; z-index:50; pointer-events:none}
-  body::before{top:0; background:linear-gradient(to bottom, var(--black) 0%, transparent 100%)}
-  body::after{bottom:0; background:linear-gradient(to top, var(--black) 0%, transparent 100%)}
-  section[id]{scroll-margin-top:21vh}
-  #toTop{position:fixed; right:1.1rem; bottom:12.5rem; z-index:60; padding:.6rem 1rem; border:1px solid var(--line); border-radius:999px; background:rgba(18,10,11,.88); color:var(--accent-text); font:600 .8rem/1 "Segoe UI", system-ui, sans-serif; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; opacity:0; transform:translateY(10px); pointer-events:none; transition:opacity .45s ease, transform .45s ease}
-  #toTop.show{opacity:1; transform:none; pointer-events:auto}
-  #toTop:hover{border-color:var(--accent-text); background:var(--accent-soft)}
-  a{color:var(--accent-text)}
-
-  /* ---------- Landing ---------- */
-  .landing{min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem 1rem;
-    background:radial-gradient(ellipse at 50% 38%, rgba(109,23,30,.28), transparent 55%)}
-  .landing .verbiage, .landing .sub, .landing .scroll-cue{animation:fadeUp 1.1s ease-out both}
-  .landing .verbiage{animation-delay:.35s}
-  .landing .sub{animation-delay:.6s}
-  .landing .scroll-cue{animation:fadeUp 1.1s ease-out .9s both, bob 2.2s ease-in-out 2s infinite}
-  @keyframes fadeUp{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(9px)}}
-  @media (prefers-reduced-motion: reduce){.landing .verbiage, .landing .sub, .landing .scroll-cue{animation:none}}
-  .landing .mark{width:74px; height:74px; border-radius:16px; background:var(--accent); box-shadow:0 0 44px rgba(109,23,30,.75); animation:fadeUp 1.2s ease-out both}
-  .landing h1{margin-top:1.6rem; font-size:clamp(2.6rem,7vw,4.4rem); letter-spacing:.3em; text-transform:uppercase; font-weight:800; animation:fadeUp 1.1s ease-out .15s both}
-  .landing .verbiage{margin-top:.6rem; font-size:clamp(1.15rem,2.6vw,1.7rem); font-weight:600; letter-spacing:.01em}
-  .landing .verbiage em{color:var(--accent-text); font-style:normal}
-  .landing .sub{margin-top:.55rem; color:var(--muted); max-width:640px; font-size:clamp(.95rem,2vw,1.08rem)}
-  .scroll-cue{margin-top:3rem; color:var(--accent-text); text-decoration:none; font-size:.85rem; letter-spacing:.35em; text-transform:uppercase}
-
-  /* ---------- Reveal ---------- */
-  .reveal{opacity:0; transform:translateY(26px); transition:opacity .8s ease, transform .8s ease}
-  .reveal.in{opacity:1; transform:none}
-  @media (prefers-reduced-motion: reduce){.reveal{opacity:1; transform:none; transition:none}}
-
-  /* ---------- Glance tiles ---------- */
-  .glance{max-width:1140px; margin:0 auto; padding:4.5rem 1.2rem 1rem}
-  .glance h2, .chapter-head h2{font-size:clamp(1.5rem,3.4vw,2.2rem); line-height:1.2}
-  .glance .lede{color:var(--muted); margin-top:.5rem; max-width:760px}
-  .tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1rem; margin-top:1.8rem}
-  .tile{display:block; text-decoration:none; color:var(--white); background:linear-gradient(160deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:14px; padding:1.25rem 1.3rem; transition:border-color .25s, transform .25s, box-shadow .25s}
-  .tile:hover{border-color:var(--accent-text); transform:translateY(-3px); box-shadow:0 12px 32px rgba(0,0,0,.45), 0 0 0 1px var(--accent-soft)}
-  .tile .stop{color:var(--accent-text); font-size:.75rem; letter-spacing:.3em; text-transform:uppercase}
-  .tile h3{font-size:1.3rem; margin:.35rem 0 .3rem}
-  .tile p{color:var(--muted); font-size:.95rem}
-  .tile .chore{display:inline-block; margin-top:.7rem; font-size:.78rem; color:var(--accent-text); border:1px solid var(--line); border-radius:999px; padding:.15rem .65rem}
-
-  /* ---------- Chapters & verses ---------- */
-  .chapter{max-width:1140px; margin:0 auto; padding:3.8rem 1.2rem .5rem}
-  .chapter-head .stop{color:var(--accent-text); font-size:.78rem; letter-spacing:.3em; text-transform:uppercase}
-  .chapter-head p{color:var(--muted); margin-top:.5rem; max-width:800px}
-  .verses{display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:1rem; margin-top:1.6rem}
-  details.verse{background:var(--panel); border:1px solid rgba(255,255,255,.09); border-radius:12px; padding:1rem 1.15rem; transition:border-color .25s}
-  details.verse[open]{border-color:var(--line); background:var(--panel2)}
-  details.verse summary{cursor:pointer; font-weight:700; font-size:1.05rem; list-style:none}
-  details.verse summary::-webkit-details-marker{display:none}
-  details.verse summary::after{content:"+"; float:right; color:var(--accent-text); font-weight:400}
-  details.verse[open] summary::after{content:"–"}
-  details.verse .body{margin-top:.6rem; color:#e6d9db; font-size:.96rem}
-  details.verse .body ul{margin:.4rem 0 .4rem 1.15rem}
-  blockquote{border-left:3px solid var(--accent); padding:.4rem 0 .4rem 1rem; margin:1.2rem 0; font-size:clamp(1.1rem,2.4vw,1.4rem); font-style:italic; color:#f6e9eb; max-width:820px}
-  footer{max-width:1140px; margin:4rem auto 0; padding:2rem 1.2rem 3rem; border-top:1px solid rgba(255,255,255,.1); color:var(--muted); font-size:.92rem; background:var(--black); position:relative; z-index:60}
-  .tag{display:inline-block; border:1px solid var(--line); color:var(--accent-text); border-radius:999px; padding:.1rem .6rem; font-size:.78rem; margin-right:.4rem}
+  :root{--bg:#0a0a0a;--panel:#141414;--panel2:#1b1b1b;--line:#2b2b2b;--text:#f2f2f2;--muted:#a8a8a8;--red:#6D171E;--redsoft:#d77e88;--teal:#2dd4bf;--ok:#7bc47f;--warn:#e0b34c;--radius:14px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--teal)}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 20px 64px}
+  header{padding:52px 0 8px}
+  .kicker{color:var(--redsoft);letter-spacing:.22em;text-transform:uppercase;font-size:.78rem;font-weight:700}
+  h1{font-size:2.6rem;margin:.25em 0 .15em;line-height:1.1}
+  .lede{color:var(--muted);max-width:62ch;font-size:1.08rem}
+  .rule{height:4px;background:var(--red);border-radius:2px;margin:26px 0 6px}
+  h2{font-size:1.5rem;margin:0 0 6px}
+  h2 .small{display:block;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--redsoft);font-weight:700;margin-bottom:4px}
+  section{padding:38px 0 6px}
+  section p{color:var(--muted);max-width:70ch}
+  .glance{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:18px}
+  .tile{display:block;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:var(--radius);padding:16px 14px;text-decoration:none;color:var(--text)}
+  .tile:hover{border-color:var(--redsoft)}
+  .tile b{display:block;font-size:1rem;margin-bottom:2px}
+  .tile span{color:var(--muted);font-size:.85rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card h3{margin:0 0 6px;font-size:1.05rem}
+  .card p{margin:0;color:var(--muted);font-size:.94rem}
+  .mock{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:16px}
+  .mock .bar{background:var(--panel2);padding:10px 16px;font-weight:700;font-size:.9rem;letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center}
+  .mock .bar .tag{color:var(--muted);font-weight:400;font-size:.8rem}
+  .row{display:flex;gap:10px;align-items:baseline;padding:9px 16px;border-top:1px solid #222}
+  .row .t{flex:1}
+  .row .t small{display:block;color:var(--muted)}
+  .chip{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:99px;white-space:nowrap}
+  .chip.done{background:#17301b;color:var(--ok)} .chip.prog{background:#2e2410;color:var(--warn)}
+  .chip.plan{background:#262626;color:var(--muted)} .chip.open{background:#33202b;color:var(--redsoft)}
+  .chip.cat{background:#20262b;color:#9fc3d8}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+  .flow .step{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.9rem}
+  .flow .arr{color:var(--redsoft)}
+  .note{border-left:3px solid var(--red);padding:2px 0 2px 14px;color:var(--muted);margin-top:16px;max-width:70ch}
+  footer{margin-top:56px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.9rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .ex{font-size:.72rem;color:var(--muted);border:1px dashed #3a3a3a;border-radius:6px;padding:1px 6px;margin-left:8px;vertical-align:middle}
 </style>
 </head>
 <body>
-<canvas id="stars"></canvas>
-<main>
+<div class="wrap">
+<header>
+  <div class="kicker">Mortar · Product</div>
+  <h1>Tank</h1>
+  <p class="lede">One regional base that every house's Pilot reports to. Tank holds the memory, the backups, and the rules; each house keeps its own Pilot at home. Local-first, consent-first, and built so the owner can always see what the system did and undo it.</p>
+  <div class="rule"></div>
+</header>
 
-  <!-- ============ LANDING ============ -->
-  <section class="landing">
-    <div class="mark" aria-hidden="true"></div>
-    <h1>Tank</h1>
-    <p class="verbiage">The brain of the house. <em>It thinks, so the house can rest.</em></p>
-    <p class="sub">Tank is a product of Mortar: one intelligence for the whole house, running on its own machine inside the home, directing the Pilots who do the work. Local-first, consent-first, and always, always switch-off-able by the person who lives there.</p>
-    <a class="scroll-cue" href="#glance">What Tank Is &#8595;</a>
-  </section>
+<section id="glance">
+  <h2><span class="small">Start here</span>At a glance</h2>
+  <div class="glance">
+    <a class="tile" href="#system"><b>The System</b><span>One base, a Pilot per house</span></a>
+    <a class="tile" href="#nodes"><b>House Nodes</b><span>Every house on the map</span></a>
+    <a class="tile" href="#build"><b>Build Tracker</b><span>The build-out checklist</span></a>
+    <a class="tile" href="#decisions"><b>Decisions</b><span>Questions, answered on record</span></a>
+    <a class="tile" href="#reports"><b>Problem Reports</b><span>From mirror terminal to fixed</span></a>
+    <a class="tile" href="#shield"><b>The Shield</b><span>Consent, approval, audit</span></a>
+    <a class="tile" href="#ownership"><b>Ownership</b><span>Parts, activation, refresh</span></a>
+  </div>
+</section>
 
-  <!-- ============ AT A GLANCE ============ -->
-  <section class="glance reveal" id="glance">
-    <h2>Tank, at a glance</h2>
-    <p class="lede">Four facts carry the whole product. Everything else is engineering.</p>
-    <div class="tiles">
-      <a class="tile" href="#brain">
-        <div class="stop">Fact One</div>
-        <h3>One brain for the house</h3>
-        <p>Tank holds the whole picture: the doors, the devices, the cats, the calendar of the home. The Pilots manage each house and report to Tank; Tank is where their reports become decisions.</p>
-        <span class="chore">Tests: one mind for the whole house</span>
-      </a>
-      <a class="tile" href="#local">
-        <div class="stop">Fact Two</div>
-        <h3>Local-first, on purpose</h3>
-        <p>Tank runs on a PC inside the house, on the home network. The house keeps thinking when the internet does not, and the data of daily life stays where daily life happens.</p>
-        <span class="chore">Tests: a house that thinks for itself</span>
-      </a>
-      <a class="tile" href="#consent">
-        <div class="stop">Fact Three</div>
-        <h3>Consent is the architecture</h3>
-        <p>The Pilot mesh tracks cats: zero humans. People enter the picture only by their own signed yes, with limits set by their own clinician, and tags that say what they are.</p>
-        <span class="chore">Tests: eyes on the cats, always</span>
-      </a>
-      <a class="tile" href="#power">
-        <div class="stop">Fact Four</div>
-        <h3>The power is the customer&rsquo;s</h3>
-        <p>Flush, reset, and master power stay in the customer&rsquo;s hands, permanently. The AI power button belongs to the household; you can fire your Pilots whenever you feel like it.</p>
-        <span class="chore">Tests: trust you can switch off</span>
-      </a>
-    </div>
-  </section>
+<section id="system">
+  <h2><span class="small">Chapter 1</span>The System</h2>
+  <p>Tank is the regional base: the always-on brain a group of houses shares. A Pilot is the assistant that lives in one house. Pilots handle the day-to-day locally and relay to Tank; Tank keeps the long memory, the backups, and the standards every Pilot runs by.</p>
+  <div class="grid">
+    <div class="card"><h3>Tank — the base</h3><p>One per region. Stores the shared record, restores houses from the backup bundle, and sets the rules Pilots follow. The base is the most protected part of the system, by design.</p></div>
+    <div class="card"><h3>Pilot — per house</h3><p>One per house, riding alongside it: communication, the house's automations, file updates, and a relay back to Tank. A Pilot serves its house first and takes its standards from the base.</p></div>
+    <div class="card"><h3>Terminals — the face</h3><p>A phone-style screen behind a two-way mirror. The house's Pilot lives there. Tenant-controlled and opt-in: on, the Pilot is there; off, it is just a mirror.</p></div>
+  </div>
+  <div class="flow">
+    <span class="step">House events</span><span class="arr">→</span>
+    <span class="step">Pilot handles it locally</span><span class="arr">→</span>
+    <span class="step">Relays to Tank</span><span class="arr">→</span>
+    <span class="step">Logged &amp; backed up</span>
+  </div>
+</section>
 
-  <!-- ============ THE BRAIN ============ -->
-  <section class="chapter reveal" id="brain">
-    <div class="chapter-head">
-      <div class="stop">Chapter &middot; The Brain</div>
-      <h2>Clank commands the Pilots; Tank holds the house</h2>
-      <p>Tank is the center: the memory, the judgment, and the shift log of the home. A Pilot rides with each house, close to the work; Tank sits above them, comparing notes across rooms and across houses, catching the pattern a single room cannot see: the feeder that fails on Tuesdays, the door that drifts, the failure that is coming before it bites.</p>
+<section id="nodes">
+  <h2><span class="small">Chapter 2</span>House Nodes<span class="ex">Example data</span></h2>
+  <p>Every house running a Pilot is a node on Tank's map: its role, its Pilot's status, and what that house is for.</p>
+  <div class="mock">
+    <div class="bar">Nodes <span class="tag">3 houses</span></div>
+    <div>
+      <div class="row"><div class="t"><b>House A — Headquarters</b><small>Primary residence · home of the first Pilot · where Tank itself lives</small></div><span class="chip done">HQ · Pilot live</span></div>
+      <div class="row"><div class="t"><b>House B — Rental</b><small>Rental property · gets its own Pilot copy · tenant contact runs through the terminal</small></div><span class="chip plan">Pilot planned</span></div>
+      <div class="row"><div class="t"><b>House C — Next</b><small>The pattern repeats: new house, new Pilot, same base</small></div><span class="chip plan">Planned</span></div>
     </div>
-    <div class="verses">
-      <details class="verse"><summary>How the mesh sees</summary><div class="body">
-        Two kinds of evidence, kept separate on purpose. Chip and Bluetooth reads are ground truth: a tag passed a gate, at this time, full stop. Photos are narrative: three to five pictures per recognition event, logged and filed, so a human can see what the system thinks it saw. When the photo and the chip disagree, the Pilot flags the conflict instead of guessing.
-      </div></details>
-      <details class="verse"><summary>The proving ground</summary><div class="body">
-        Tank is being raised in a working house in Hampton Roads with two cats, a stream, and a full device load. The cat mesh is the proving ground: a system that can track cats and tell individuals apart, verified at about 85 percent and climbing, has already solved the hard recognition problem. The house is the lab, and the lab is honest: failure forecasts are trained on the house&rsquo;s own logs, misses included.
-      </div></details>
-      <details class="verse"><summary>What Tank does all day</summary><div class="body">
-        <ul>
-          <li>Watches feeders, fountains, and litter boxes; alerts before a chore becomes a problem.</li>
-          <li>Keeps every reminder in one place, and learns which ones matter.</li>
-          <li>Runs the stream&rsquo;s backstage: moderating chat, calling what the cats are up to, never auto-banning.</li>
-          <li>Files shift reports: which cat was where, doing what, and what the house did about it.</li>
-        </ul>
-      </div></details>
-    </div>
-  </section>
+  </div>
+</section>
 
-  <!-- ============ LOCAL-FIRST ============ -->
-  <section class="chapter reveal" id="local">
-    <div class="chapter-head">
-      <div class="stop">Chapter &middot; Local-First</div>
-      <h2>The house keeps its own counsel</h2>
-      <p>Tank lives on a separate PC on the same LAN as the house it runs. Processing happens at the edge, in the building, because that is where the latency, the bandwidth, and the privacy all argue it should. The primary copy of the house&rsquo;s data is the house&rsquo;s. Backups are the owner&rsquo;s, restores are proven, and a copy of Tank can be drilled back to life from its bundle alone.</p>
+<section id="build">
+  <h2><span class="small">Chapter 3</span>Build Tracker<span class="ex">Example data</span></h2>
+  <p>The build-out is one checklist, grouped by kind of work. Nothing counts as done until a test passes that the owner can see.</p>
+  <div class="mock">
+    <div class="bar">Build-out checklist <span class="tag">by category</span></div>
+    <div>
+      <div class="row"><span class="chip cat">Bots</span><div class="t"><b>Pilot v1 — first house</b><small>Communication, house automations, file relay to Tank</small></div><span class="chip prog">In progress</span></div>
+      <div class="row"><span class="chip cat">Backup</span><div class="t"><b>All-in-one backup bundle</b><small>Chats, memory, automations, workspace — credentials never included</small></div><span class="chip done">Done</span></div>
+      <div class="row"><span class="chip cat">Backup</span><div class="t"><b>Restore drill</b><small>The bundle restores onto a clean machine and the services pass their relay tests</small></div><span class="chip prog">In progress</span></div>
+      <div class="row"><span class="chip cat">Terminals</span><div class="t"><b>Tenant terminal</b><small>Mirror terminal: the tenant types the problem, the Pilot asks the standard questions and files the report</small></div><span class="chip plan">Planned</span></div>
+      <div class="row"><span class="chip cat">Servers</span><div class="t"><b>Automation server</b><small>Runs the background jobs beside the house system, each in its own box</small></div><span class="chip plan">Planned</span></div>
+      <div class="row"><span class="chip cat">Cooling</span><div class="t"><b>Server-room cooling</b><small>Heat pulled up and out; cold air in its own channels</small></div><span class="chip open">Open question</span></div>
     </div>
-    <blockquote>A house that watches kindly, and can prove it.</blockquote>
-  </section>
+  </div>
+</section>
 
-  <!-- ============ CONSENT ============ -->
-  <section class="chapter reveal" id="consent">
-    <div class="chapter-head">
-      <div class="stop">Chapter &middot; Consent</div>
-      <h2>Cats by default; people only by their own signed yes</h2>
-      <p>The current rule is absolute: the mesh tracks zero humans, only cats, ever. The future direction is written down just as plainly: if a person opts in, explicitly, the way a nursing-home resident and their doctor might agree to activity alerts, then Pilots could watch over that person inside limits their clinician sets. The tag stays external and removable, a collar or a badge, never anything that cannot be taken off. Tracking works only inside the fences, where the household&rsquo;s own sensors are installed; a tag that leaves the gates goes silent, because there is nothing out there listening.</p>
+<section id="decisions">
+  <h2><span class="small">Chapter 4</span>Decisions<span class="ex">Example data</span></h2>
+  <p>Design questions are tracked like work: asked once, decided once, kept on record with the reasoning, so the system never re-litigates a settled call.</p>
+  <div class="mock">
+    <div class="bar">Questions &amp; decisions <span class="tag">the spec list</span></div>
+    <div>
+      <div class="row"><div class="t"><b>Fail-safe on big spends</b><small>Decided: a gated release. One project at a time, human check-in before the next release, so one failure cannot cascade.</small></div><span class="chip done">Decided</span></div>
+      <div class="row"><div class="t"><b>Credentials in the backup</b><small>Decided: passwords stay out, no exception. The owner re-enters them by hand at restore time.</small></div><span class="chip done">Decided</span></div>
+      <div class="row"><div class="t"><b>One system per concern</b><small>Decided: separate boxes per job rather than folding everything into one, so a failure stays in its lane.</small></div><span class="chip done">Decided</span></div>
+      <div class="row"><div class="t"><b>Storage layout</b><small>Decided: one pooled resource with a running tally, not fixed slices per area.</small></div><span class="chip done">Decided</span></div>
     </div>
-    <div class="verses">
-      <details class="verse"><summary>Self-identifying tags</summary><div class="body">
-        A Tank tag announces what kind of device it is, so any compatible phone or gate can name it and its owner. And phones should alert their owners to an unknown tracker following them: a person who does not know about a tracker cannot consent to it, and that liability belongs to whoever planted it. The system is designed to be found out.
-      </div></details>
-      <details class="verse"><summary>Gates, not a globe</summary><div class="body">
-        Tank is not a crowd-sourced location network. It cannot follow anyone down the road. It knows when someone passed through a gate the household installed, and its range grows gate by gate, on property the household controls. The architecture is the privacy policy; policies can be edited, architecture is harder to lie about.
-      </div></details>
-    </div>
-  </section>
+  </div>
+</section>
 
-  <!-- ============ POWER ============ -->
-  <section class="chapter reveal" id="power">
-    <div class="chapter-head">
-      <div class="stop">Chapter &middot; Power</div>
-      <h2>Three switches that never move</h2>
-      <p>Flush, reset, and master power always stay in the customer&rsquo;s hands. Not buried in a settings page, not behind a support ticket: in the customer&rsquo;s hands, like a light switch. Tank&rsquo;s caretaker answers to the owner of the house, and the owner can end the arrangement at any moment, for any reason, without asking anyone&rsquo;s permission. That is not a limitation on the product. That is the product.</p>
+<section id="reports">
+  <h2><span class="small">Chapter 5</span>Problem Reports<span class="ex">Example data</span></h2>
+  <p>A tenant types the problem into the mirror terminal. The Pilot asks the regular troubleshooting questions, writes the report, and sends it up. Reports move through a visible sequence, and an emergency skips straight to dispatch.</p>
+  <div class="flow">
+    <span class="step">Reported</span><span class="arr">→</span>
+    <span class="step">Dispatched</span><span class="arr">→</span>
+    <span class="step">Resolved</span>
+  </div>
+  <div class="mock">
+    <div class="bar">Problem board <span class="tag">from the terminals</span></div>
+    <div>
+      <div class="row"><div class="t"><b>Kitchen — faucet dripping</b><small>Example report · photos attached by the tenant · routed to the regular handyman</small></div><span class="chip prog">Dispatched</span></div>
+      <div class="row"><div class="t"><b>Bathroom — exhaust fan loud</b><small>Example report · troubleshooting questions answered at the terminal</small></div><span class="chip plan">Reported</span></div>
+      <div class="row"><div class="t"><b>Entry — smart lock battery low</b><small>Example report · flagged by the house itself before it failed</small></div><span class="chip done">Resolved</span></div>
     </div>
-    <blockquote>We leave the AI power button in customer hands. They can fire their Pilots whenever they feel like it.</blockquote>
-  </section>
+  </div>
+  <p class="note">Contractors get the same terminals from their side: order parts, post updates, and punch their time cards against the report they are working.</p>
+</section>
 
-</main>
+<section id="shield">
+  <h2><span class="small">Chapter 6</span>The Shield</h2>
+  <p>The Shield is Tank's governance layer: the reason a house can run itself without running away from its owner.</p>
+  <div class="grid">
+    <div class="card"><h3>Consent ledger</h3><p>What the system may watch, track, or automate is written down, per person and per device — and any consent can be revoked.</p></div>
+    <div class="card"><h3>Approval gates</h3><p>No spending, no publishing, no rule changes without the owner's yes. The gate is the product, not a setting.</p></div>
+    <div class="card"><h3>Full audit trail</h3><p>Every automated action is logged and reversible. If the system did it, the owner can see it and undo it.</p></div>
+    <div class="card"><h3>Master controls stay human</h3><p>Flush, reset, and master power always stay in the customer's hands, never the Pilot's. A Pilot may suggest; it may not seize the controls.</p></div>
+  </div>
+</section>
+
+<section id="ownership">
+  <h2><span class="small">Chapter 7</span>Ownership</h2>
+  <p>How Tank is sold matches how it is built: honest parts, one license, no subscription trap.</p>
+  <div class="grid">
+    <div class="card"><h3>Parts only</h3><p>You pay for the hardware. The house does the work. Parts carry an honest dealer markup; the labor is the software.</p></div>
+    <div class="card"><h3>One activation fee</h3><p>A single flat fee is the software license, the same for a house or a facility wing.</p></div>
+    <div class="card"><h3>Updates for the life of the hardware</h3><p>Updates are included while the hardware can run them. When updates outgrow the box, the new hardware generation is the refresh — stated up front, never a surprise.</p></div>
+    <div class="card"><h3>Certified local installers</h3><p>Customers use their own install people; Mortar trains and certifies them, and the installed system's self-check is the pass/fail.</p></div>
+  </div>
+</section>
+
 <footer>
-  <p><span class="tag">Tank</span><span class="tag">A product of Mortar</span><span class="tag">Operation Tank</span></p>
-  <p style="margin-top:.8rem">Tank is a product of <a href="https://mortarpg.com">Mortar</a>. First house: Hampton Roads, Virginia. The cats are Kevin the Jinx and ekko; the mesh tracks them, and only them.</p>
-  <p style="margin-top:.5rem">See the house it runs: <a href="https://autoenpurrtainment.com">autoenpurrtainment.com</a>, a guided tour of Tank and the Pilots at work.</p>
+  <span><b>Tank</b> is a product of <a href="https://mortarpg.com">Mortar</a>.</span>
+  <span>Hampton Roads, Virginia</span>
 </footer>
-
-<script>
-  // Starfield: a timeless sky behind a very present house.
-  const cv = document.getElementById('stars'), ctx = cv.getContext('2d');
-  let stars = [];
-  function size(){ cv.width = innerWidth; cv.height = innerHeight;
-    stars = Array.from({length: Math.min(190, innerWidth/7)}, () => ({
-      x: Math.random()*cv.width, y: Math.random()*cv.height,
-      r: Math.random()*1.3 + .3, p: Math.random()*Math.PI*2, s: .008 + Math.random()*.02 }));
-  }
-  size(); addEventListener('resize', size);
-  (function draw(){ ctx.clearRect(0,0,cv.width,cv.height);
-    for(const st of stars){ st.p += st.s; const a = .25 + Math.abs(Math.sin(st.p))*.65;
-      ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 7); ctx.fillStyle = `rgba(242,214,216,${a})`; ctx.fill(); }
-    requestAnimationFrame(draw); })();
-
-  // Scroll fades: sections fade in as they arrive and back out as they leave, both directions.
-  const io = new IntersectionObserver(es => es.forEach(e => { e.target.classList.toggle('in', e.isIntersecting); }), {threshold:.08, rootMargin:'0px 0px -6% 0px'});
-  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-</script>
-<button id="toTop" type="button" aria-label="Back to Tank at a glance">&#8593; At a Glance</button>
-<script>
-  const toTop = document.getElementById('toTop');
-  addEventListener('scroll', () => { toTop.classList.toggle('show', scrollY > innerHeight * .6); }, {passive:true});
-  toTop.addEventListener('click', () => { document.getElementById('glance').scrollIntoView({behavior:'smooth'}); });
-</script>
+</div>
 </body>
 </html>
