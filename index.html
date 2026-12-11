@@ -95,6 +95,13 @@
     body::before, body::after, #fxTop{display:none}
     .reveal{opacity:1 !important; transform:none !important}
   }
+
+  /* External link map, bottom of every page (Pierce, Dec 11 2026). Surface layer: small chips, site colors. */
+  .linkmap{flex-basis:100%;width:100%;margin-top:14px;font-size:.82rem;line-height:1.6}
+  .linkmap p{margin:.35rem 0}
+  .linkmap-label{display:inline-block;margin-right:.5rem;color:var(--muted);font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+  .linkmap a{display:inline-block;margin:0 .35rem .35rem 0;padding:.12rem .55rem;border:1px solid var(--line);border-radius:999px;color:var(--redsoft);text-decoration:none}
+  .linkmap a:hover{border-color:var(--redsoft)}
 </style>
 </head>
 <body>
@@ -264,7 +271,11 @@
 
 <footer>
   <span><b>Tank</b> is a product of <a href="https://mortarpg.com">Mortar</a>.</span>
-</footer>
+<nav class="linkmap" aria-label="External link map">
+    <p><span class="linkmap-label">The sites</span><a href="https://mortarpg.com">Mortar</a><a href="https://tankbymortar.com">Tank</a><a href="https://pilot.mortarpg.com">Pilot</a><a href="https://coach.mortarpg.com">Coach</a><a href="https://publishing.mortarpg.com">Publishing</a><a href="https://stagehand.mortarpg.com">Stagehand</a><a href="https://autoenpurrtainment.com">AutoEnpurrtainment</a></p>
+    <p><span class="linkmap-label">Watch and join</span><a href="https://www.twitch.tv/autoenpurrtainment">Twitch: AutoEnpurrtainment</a><a href="https://www.twitch.tv/Pierce_G_">Twitch: Pierce_G_</a><a href="https://discord.gg/SRaFbuPWWF">Discord: theCatio</a></p>
+  </nav>
+  </footer>
 </div>
 <script>
   // Fade and scroll, from AutoEnpurrtainment: chapters fade in as they arrive
